@@ -1,4 +1,4 @@
-import { Bell, Bug, ChartNoAxesColumn, ClipboardCheck, FlaskConical, FolderCog, History, House, Languages, ListChecks, LogOut, MessageSquarePlus, Rocket, Target, Users, type LucideIcon } from 'lucide-react';
+import { Bell, Bug, ChartNoAxesColumn, ClipboardCheck, FlaskConical, FolderCog, History, House, Languages, ListChecks, LogOut, Menu, MessageSquarePlus, Rocket, Target, Users, X, type LucideIcon } from 'lucide-react';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, session, useLoad } from './api';
@@ -60,6 +60,7 @@ function Shell({ user }: { user: User }) {
   const { t, word, digits } = useText();
   const go = useNavigate();
   const toast = useToast();
+  const [open, setOpen] = useState(false); // the menu on a phone
   const [projectId, setProjectId] = useState(user.projects[0]?.id);
   const project = user.projects.find((p) => p.id === projectId)!;
   const menu = menus[user.role];
@@ -70,19 +71,23 @@ function Shell({ user }: { user: User }) {
   const item = (active: boolean) => cx('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold transition-colors duration-300', active ? 'bg-main text-ink' : 'text-moon hover:bg-night-2');
 
   return (
-    <div className="flex min-h-dvh">
-      <aside className="on-night sticky top-0 flex h-dvh w-60 shrink-0 flex-col overflow-y-auto bg-night p-3 text-moon">
-        <div className="mb-5 flex items-center gap-2.5 px-2 pt-2 text-xl font-semibold"><Logo />{t('Jonaki')}</div>
+    <div className="min-h-dvh lg:flex">
+      {/* A side menu on a computer. On a phone or tablet it is a bar at the top, and the button opens the menu. */}
+      <aside className={cx('on-night sticky top-0 z-40 flex flex-col overflow-y-auto bg-night text-moon lg:h-dvh lg:w-60 lg:shrink-0 lg:p-3', open && 'h-dvh')}>
+        <div className="flex items-center gap-2.5 px-4 py-2.5 text-xl font-semibold lg:mb-5 lg:px-2 lg:pb-0 lg:pt-2"><Logo />{t('Jonaki')}
+          <button type="button" aria-expanded={open} aria-label={open ? t('Close the menu') : t('Open the menu')} onClick={() => setOpen(!open)} className="relative ml-auto grid size-11 place-items-center rounded-lg hover:bg-night-2 lg:hidden">{open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}{!open && unread > 0 && <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-main" />}</button>
+        </div>
+        <div className={cx('flex-1 flex-col px-3 pb-4 lg:flex lg:p-0', open ? 'flex' : 'hidden')}>
         {user.projects.length > 0 && (
           <label className="mb-4 block px-1 text-sm text-moon/80">{t('Project')}
-            <select value={projectId} onChange={(e) => { setProjectId(Number(e.target.value)); go('/'); }} className="mt-1 w-full rounded-lg border border-moon/40 bg-night-2 px-2.5 py-2 text-[15px] font-semibold text-moon">
+            <select value={projectId} onChange={(e) => { setProjectId(Number(e.target.value)); setOpen(false); go('/'); }} className="mt-1 w-full rounded-lg border border-moon/40 bg-night-2 px-2.5 py-2 text-[15px] font-semibold text-moon">
               {user.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
         )}
         <nav aria-label={t('Main menu')} className="space-y-1">
-          {menu.map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => item(isActive)}><Icon size={19} aria-hidden />{t(label)}</NavLink>)}
-          <NavLink to="/alerts" onClick={() => setTimeout(alerts.reload, 800)} className={({ isActive }) => item(isActive)}>
+          {menu.map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({ isActive }) => item(isActive)}><Icon size={19} aria-hidden />{t(label)}</NavLink>)}
+          <NavLink to="/alerts" onClick={() => { setOpen(false); setTimeout(alerts.reload, 800); }} className={({ isActive }) => item(isActive)}>
             <Bell size={19} aria-hidden />{t('Alerts')}{unread > 0 && <span className="ml-auto rounded-full bg-moon px-2 text-sm text-ink" aria-label={t('{n} new', { n: unread })}>{digits(unread)}</span>}
           </NavLink>
         </nav>
@@ -91,8 +96,9 @@ function Shell({ user }: { user: User }) {
           <button type="button" onClick={logOut} className={item(false)}><LogOut size={19} aria-hidden />{t('Log out')}</button>
           <div className="border-t border-moon/20 px-3 pt-3"><div className="font-semibold leading-tight">{user.full_name}</div><div className="text-sm text-moon/80">{word(user.role)}</div></div>
         </div>
+        </div>
       </aside>
-      <main className="min-w-0 flex-1 p-6 xl:px-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 xl:px-8">
         <div className="mx-auto max-w-[78rem]">
           {!project && user.role !== 'admin' ? <Notice>{t('You are not in a project yet. Ask an admin to add you.')}</Notice> : (
             <Me key={projectId} value={{ user, project, can: (p) => user.permissions.includes(p) }}>

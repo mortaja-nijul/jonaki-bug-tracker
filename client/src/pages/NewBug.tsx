@@ -46,8 +46,8 @@ export function NewBug({ onClose, onSaved }: { onClose: () => void; onSaved: () 
             <ul className="mt-2 space-y-1.5">{similar.map((s) => <li key={s.id} className="flex items-baseline justify-between gap-3"><Link to={`/bugs/${s.id}`} className={linkStyle}>{project.key}-{s.number} {s.title}</Link><Tag value={s.status} /></li>)}</ul>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-4">
-          <TextArea label={t('How can we see it?')} hint={t('One step on each line.')} value={bug.steps} onChange={set('steps')} rows={5} className="col-span-2" placeholder={'1. \n2. \n3. '} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextArea label={t('How can we see it?')} hint={t('One step on each line.')} value={bug.steps} onChange={set('steps')} rows={5} className="sm:col-span-2" placeholder={'1. \n2. \n3. '} />
           <TextArea label={t('What should happen?')} value={bug.expected} onChange={set('expected')} />
           <TextArea label={t('What happens instead?')} value={bug.actual} onChange={set('actual')} />
           <Select label={t('How bad is it?')} value={bug.severity} onChange={set('severity')}>{(['critical', 'high', 'medium', 'low'] as const).map((s) => <option key={s} value={s}>{word(s)}: {t(meaning[s])}</option>)}</Select>

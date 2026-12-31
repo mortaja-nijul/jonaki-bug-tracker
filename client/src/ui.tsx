@@ -68,7 +68,7 @@ export const Notice = ({ tone = 'plain', children }: { tone?: Tone; children: Re
   <div role={tone === 'bad' ? 'alert' : undefined} className={cx('rounded-lg px-4 py-3 text-sm', tones[tone])}>{children}</div>
 );
 export const Panel = ({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={cx('rounded-lg border border-line bg-card p-5', className)}>
+  <section className={cx('rounded-lg border border-line bg-card p-4 sm:p-5', className)}>
     {title && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2>{title}</h2>{action}</div>}
     {children}
   </section>
@@ -87,12 +87,12 @@ export type Column<R> = { head: string; cell: (row: R) => ReactNode; right?: boo
 export function Table<R extends { id?: number | string }>({ rows, columns }: { rows: R[]; columns: Column<R>[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="stack-on-phone w-full text-sm">
         <thead><tr>{columns.map((c, i) => <th key={i} scope="col" className={cx('border-b border-line px-2 pb-2 text-left font-semibold text-muted first:pl-0 last:pr-0', c.right && 'text-right')}>{c.head}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, n) => (
             <tr key={r.id ?? n} className="border-b border-line last:border-0">
-              {columns.map((c, i) => <td key={i} className={cx('px-2 py-2.5 align-top first:pl-0 last:pr-0', c.right && 'text-right tabular-nums')}>{c.cell(r)}</td>)}
+              {columns.map((c, i) => <td key={i} data-head={c.head} className={cx('px-2 py-2.5 align-top first:pl-0 last:pr-0', c.right && 'text-right tabular-nums')}><div>{c.cell(r)}</div></td>)}
             </tr>
           ))}
         </tbody>
@@ -106,7 +106,7 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={title} className={cx('calm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-card p-6 text-ink', wide ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]')}>
+    <dialog ref={ref} onClose={onClose} aria-label={title} className={cx('calm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-card p-4 text-ink sm:p-6', wide ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]')}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 className="text-xl">{title}</h2>
         <button type="button" onClick={() => ref.current?.close()} aria-label={t('Close')} className="rounded-lg p-1 hover:bg-tint"><X size={20} aria-hidden /></button>

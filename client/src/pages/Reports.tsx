@@ -20,13 +20,13 @@ export function Reports() {
   const action = useAction();
   return (
     <Page title={t('Reports')} action={<>
-      <Select label={t('Time')} hideLabel value={days} onChange={(e) => setDays(e.target.value)} className="w-40">{[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{t('Last {n} days', { n: d })}</option>)}</Select>
+      <Select label={t('Time')} hideLabel value={days} onChange={(e) => setDays(e.target.value)} className="w-full sm:w-40">{[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{t('Last {n} days', { n: d })}</option>)}</Select>
       <Button kind="soft" icon={FileSpreadsheet} busy={action.busy} onClick={() => void action.run(() => download(`/projects/${project.id}/bugs.csv`))}>{t('All bugs as CSV')}</Button>
       <Button icon={FileText} busy={action.busy} onClick={() => void action.run(() => download(`/projects/${project.id}/report.pdf?days=${days}`))}>{t('Report as PDF')}</Button></>}>
       {action.notice}
       <Loaded from={report}>{(r) => (
         <>
-          <dl className="grid grid-cols-5 divide-x divide-line rounded-lg border border-line bg-card py-4">
+          <dl className="grid grid-cols-2 gap-y-4 rounded-lg border border-line bg-card py-4 md:grid-cols-5 md:divide-x md:divide-line">
             {([['Open now', r.totals.open], ['Found', r.totals.found], ['Closed', r.totals.closed], ['Days to fix a bug', r.totals.fix_days ?? '–'], ['Came back after a fix', r.totals.came_back]] as const).map(([name, value]) => <div key={name} className="flex flex-col-reverse px-5"><dt className="text-sm text-muted">{t(name)}</dt><dd className="text-3xl font-semibold tabular-nums">{digits(value)}</dd></div>)}
           </dl>
           <div className="grid items-start gap-5 xl:grid-cols-2">
@@ -51,17 +51,18 @@ function Bars({ rows }: { rows: Count[] }) {
   return <ul className="space-y-2.5">{rows.map((r) => <li key={r.name} className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 text-sm"><span className="truncate">{r.name}</span><span className="flex items-center gap-2"><span className="h-5 rounded-r bg-[#87921a] transition-all duration-500" style={{ width: `${(r.n / most) * 85}%` }} aria-hidden /><span className="font-semibold tabular-nums">{digits(r.n)}</span></span></li>)}</ul>;
 }
 
-const W = 560, H = 190, left = 30, bottom = 24;
+const H = 190, left = 30, bottom = 24;
 /** "open" draws one line. "both" draws two thin bars for each day. Point at a day to read its numbers. */
 function DayChart({ rows, kind }: { rows: Report['perDay']; kind: 'open' | 'both' }) {
   const { t, digits, shortDate } = useText();
   const [at, setAt] = useState<number | null>(null);
+  const W = innerWidth < 640 ? 320 : 560; // a smaller drawing on a phone keeps the words readable
   const top = Math.max(4, ...rows.map((r) => (kind === 'open' ? r.open : Math.max(r.found, r.closed))));
   const step = Math.ceil(top / 4), max = step * 4;
   const slot = (W - left - 6) / rows.length;
   const x = (i: number) => left + slot * (i + 0.5), y = (n: number) => H - bottom - (n / max) * (H - bottom - 10);
   const row = at === null ? rows[rows.length - 1] : rows[at];
-  const every = Math.ceil(rows.length / 6);
+  const every = Math.ceil(rows.length / (W < 400 ? 4 : 6));
   return (
     <figure>
       <figcaption className="mb-1 flex flex-wrap gap-x-4 text-sm"><span className="text-muted">{shortDate(row.day)}</span>

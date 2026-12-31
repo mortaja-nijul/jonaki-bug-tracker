@@ -105,15 +105,15 @@ function CaseForm({ old, onClose, onSaved }: { old?: Full; onClose: () => void; 
     <Dialog title={old ? t('Change the test case') : t('Write a test case')} onClose={onClose} wide>
       <Form onSubmit={save}>
         <Input label={t('What does it test?')} value={form.title} onChange={set('title')} required minLength={5} maxLength={140} autoFocus />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t('Part of the app')} value={form.area} onChange={set('area')} required minLength={2} maxLength={60} />
           <Select label={t('Priority')} value={form.priority} onChange={set('priority')}>{['high', 'medium', 'low'].map((p) => <option key={p} value={p}>{word(p)}</option>)}</Select>
-          <TextArea label={t('Before you start')} value={form.beforeStart} onChange={(v) => setForm({ ...form, beforeStart: v })} rows={2} className="col-span-2" />
+          <TextArea label={t('Before you start')} value={form.beforeStart} onChange={(v) => setForm({ ...form, beforeStart: v })} rows={2} className="sm:col-span-2" />
         </div>
         <fieldset><legend className="mb-1 text-sm font-semibold">{t('Steps')}</legend>
           <ol className="space-y-2">{steps.map((s, i) => (
             <li key={i} className="flex items-start gap-2"><span className="w-5 pt-2.5 text-muted">{t('{n}', { n: i + 1 })}</span>
-              {(['action', 'expected'] as const).map((name) => <textarea key={name} rows={2} value={s[name]} required={name === 'action'} maxLength={500} aria-label={`${name === 'action' ? t('Do this') : t('Then you should see')} ${i + 1}`} placeholder={name === 'action' ? t('Do this') : t('Then you should see')} onChange={(e) => setStep(i, name, e.target.value)} className="min-w-0 flex-1 rounded-lg border border-[#a9b096] bg-card px-3 py-2 placeholder:text-muted" />)}
+              <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">{(['action', 'expected'] as const).map((name) => <textarea key={name} rows={2} value={s[name]} required={name === 'action'} maxLength={500} aria-label={`${name === 'action' ? t('Do this') : t('Then you should see')} ${i + 1}`} placeholder={name === 'action' ? t('Do this') : t('Then you should see')} onChange={(e) => setStep(i, name, e.target.value)} className="min-w-0 flex-1 rounded-lg border border-[#a9b096] bg-card px-3 py-2 placeholder:text-muted" />)}</div>
               <button type="button" disabled={steps.length === 1} onClick={() => setSteps(steps.filter((_, n) => n !== i))} aria-label={t('Remove step {n}', { n: i + 1 })} className="rounded p-2 hover:bg-tint disabled:opacity-30"><X size={17} aria-hidden /></button></li>
           ))}</ol>
           <Button kind="soft" icon={Plus} className="mt-2" onClick={() => setSteps([...steps, { action: '', expected: '' }])}>{t('Add a step')}</Button>

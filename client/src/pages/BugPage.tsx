@@ -133,15 +133,15 @@ function EditBug({ bug, lead, onClose, onSaved }: { bug: Full; lead: boolean; on
   return (
     <Dialog title={t('Change {bug}', { bug: `${bug.key}-${bug.number}` })} onClose={onClose} wide>
       <Form onSubmit={save}>
-        <div className="grid grid-cols-2 gap-4">
-          <Input label={t('What is wrong?')} value={form.title} onChange={set('title')} required minLength={5} maxLength={140} className="col-span-2" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label={t('What is wrong?')} value={form.title} onChange={set('title')} required minLength={5} maxLength={140} className="sm:col-span-2" />
           {lead && <>
             <Select label={t('Developer')} value={form.assignedTo} onChange={set('assignedTo')} disabled={!team.data}><option value="">{t('Nobody yet')}</option>{team.data?.filter((p) => p.role === 'developer').map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</Select>
             <Select label={t('Priority')} value={form.priority} onChange={set('priority')}>{['high', 'medium', 'low'].map((p) => <option key={p} value={p}>{word(p)}</option>)}</Select>
             <Select label={t('Release')} value={form.releaseId} onChange={set('releaseId')} disabled={!releases.data}><option value="">{t('Not sure')}</option>{releases.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
           </>}
-          <Select label={t('How bad is it?')} value={form.severity} onChange={set('severity')} className={lead ? '' : 'col-span-2'}>{(['critical', 'high', 'medium', 'low'] as const).map((s) => <option key={s} value={s}>{word(s)}: {t(meaning[s])}</option>)}</Select>
-          <TextArea label={t('How can we see it?')} value={form.steps} onChange={set('steps')} rows={5} className="col-span-2" />
+          <Select label={t('How bad is it?')} value={form.severity} onChange={set('severity')} className={lead ? '' : 'sm:col-span-2'}>{(['critical', 'high', 'medium', 'low'] as const).map((s) => <option key={s} value={s}>{word(s)}: {t(meaning[s])}</option>)}</Select>
+          <TextArea label={t('How can we see it?')} value={form.steps} onChange={set('steps')} rows={5} className="sm:col-span-2" />
           <TextArea label={t('What should happen?')} value={form.expected} onChange={set('expected')} /><TextArea label={t('What happens instead?')} value={form.actual} onChange={set('actual')} />
           <Input label={t('Part of the app')} value={form.area} onChange={set('area')} maxLength={60} /><Input label={t('Browser and device')} value={form.environment} onChange={set('environment')} maxLength={120} />
         </div>

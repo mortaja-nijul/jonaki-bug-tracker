@@ -46,13 +46,13 @@ export function Bugs() {
   const close = () => { setAsking(null); setStep(null); };
 
   return (
-    <Page title={t('Bugs')} intro={view === 'board' ? t('Drag a card to the next column. Only the steps of your role are open.') : undefined}
+    <Page title={t('Bugs')} intro={view === 'board' ? <><span className="pointer-coarse:hidden">{t('Drag a card to the next column. Only the steps of your role are open.')}</span><span className="hidden pointer-coarse:inline">{t('Open a bug to move it to the next step.')}</span></> : undefined}
       action={can('bug:report') && <Button icon={Plus} onClick={() => setAdding(true)}>{t('Report a bug')}</Button>}>
       <div className="flex flex-wrap items-end gap-3">
-        <Input label={t('Search')} type="search" value={filter.text} onChange={set('text')} placeholder={`${project.key}-8`} className="w-56" />
-        <Select label={t('Severity')} value={filter.severity} onChange={set('severity')} className="w-36"><option value="">{t('All')}</option>{['critical', 'high', 'medium', 'low'].map((s) => <option key={s} value={s}>{word(s)}</option>)}</Select>
-        <Select label={t('Person')} value={filter.who} onChange={set('who')} className="w-48"><option value="">{t('Everyone')}</option><option value="me">{t('Mine')}</option><option value="none">{t('No developer yet')}</option>{developers.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</Select>
-        <Select label={t('Release')} value={filter.release} onChange={set('release')} className="w-28"><option value="">{t('All')}</option>{releases.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</Select>
+        <Input label={t('Search')} type="search" value={filter.text} onChange={set('text')} placeholder={`${project.key}-8`} className="w-full sm:w-56" />
+        <Select label={t('Severity')} value={filter.severity} onChange={set('severity')} className="min-w-28 flex-1 sm:w-36 sm:flex-none"><option value="">{t('All')}</option>{['critical', 'high', 'medium', 'low'].map((s) => <option key={s} value={s}>{word(s)}</option>)}</Select>
+        <Select label={t('Person')} value={filter.who} onChange={set('who')} className="min-w-36 flex-1 sm:w-48 sm:flex-none"><option value="">{t('Everyone')}</option><option value="me">{t('Mine')}</option><option value="none">{t('No developer yet')}</option>{developers.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</Select>
+        <Select label={t('Release')} value={filter.release} onChange={set('release')} className="min-w-24 flex-1 sm:w-28 sm:flex-none"><option value="">{t('All')}</option>{releases.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</Select>
         <div className="ml-auto flex overflow-hidden rounded-lg border border-line" role="group" aria-label={t('View')}>
           {([['board', Columns3, 'Board'], ['list', Rows3, 'List']] as const).map(([name, Icon, label]) => (
             <button key={name} type="button" aria-pressed={view === name} onClick={() => setView(name)} className={cx('flex min-h-10 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-300', view === name ? 'bg-main' : 'bg-card hover:bg-tint')}><Icon size={17} aria-hidden />{t(label)}</button>
@@ -70,15 +70,15 @@ export function Bugs() {
           ]} /> : <p className="text-muted">{t('No bug fits this search.')}</p>}
         </Panel>
       ) : (
-        <div className="-mx-1 overflow-x-auto px-1 pb-2">
-          <div className="grid min-w-[60rem] grid-cols-5 gap-3">
+        <div className="-mx-4 snap-x scroll-px-4 overflow-x-auto px-4 pb-2 sm:-mx-1 sm:px-1">
+          <div className="grid min-w-[76rem] grid-cols-5 gap-3 sm:min-w-[60rem]">
             {statuses.map((status) => {
               const list = shown.filter((b) => b.status === status);
               const open = dragged?.steps_open.some((s) => s.to === status);
               const visible = status === 'done' ? [...list].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, doneShown) : list;
               return (
                 <section key={status} aria-label={word(status)} onDragOver={(e) => { if (open) e.preventDefault(); }} onDrop={() => drop(status)}
-                  className={cx('min-h-80 rounded-lg p-2 transition-colors duration-300', open ? 'bg-main/50 outline-2 -outline-offset-2 outline-dashed outline-link' : 'bg-[#eaedda]', dragged && !open && dragged.status !== status && 'opacity-50')}>
+                  className={cx('min-h-80 snap-start rounded-lg p-2 transition-colors duration-300', open ? 'bg-main/50 outline-2 -outline-offset-2 outline-dashed outline-link' : 'bg-[#eaedda]', dragged && !open && dragged.status !== status && 'opacity-50')}>
                   <h2 className="flex justify-between px-1.5 pb-2 pt-1 text-[15px]">{word(status)}<span className="font-normal text-muted">{t('{n}', { n: list.length })}</span></h2>
                   <ul className="space-y-2">
                     {visible.map((b) => (

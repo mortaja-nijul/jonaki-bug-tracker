@@ -70,7 +70,7 @@ function NewRun({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t('Start a test run')} onClose={onClose} wide>
       <Form onSubmit={save}>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           <Input label={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={3} maxLength={100} autoFocus />
           <Select label={t('Release')} value={form.releaseId} onChange={(e) => setForm({ ...form, releaseId: e.target.value })} required><option value="">{t('Choose')}</option>{releases.data?.filter((r) => r.status === 'open').map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
           <Input label={t('Browser and device')} value={form.environment} onChange={(e) => setForm({ ...form, environment: e.target.value })} maxLength={120} placeholder="Chrome, Windows 11" />
@@ -132,7 +132,7 @@ function ResultFile({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
             </label>
             <button type="button" className={cx(linkStyle, 'mt-2 text-sm')} onClick={() => { setFile({ name: 'sample.xml', xml: sample(project.key) }); if (!form.name) setForm({ ...form, name: t('Sample results') }); }}>{t('No file? Use a sample.')}</button>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Input label={t('Name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={3} maxLength={100} />
             <Select label={t('Release')} value={form.releaseId} onChange={(e) => setForm({ ...form, releaseId: e.target.value })} required><option value="">{t('Choose')}</option>{releases.data?.filter((r) => r.status === 'open').map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
           </div>
@@ -165,13 +165,13 @@ export function RunPage() {
           {action.notice}
           <Bar counts={counts} />
           <div className="grid items-start gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
-            <Panel className="max-h-[70vh] overflow-y-auto !p-2">
+            <Panel className="max-h-64 overflow-y-auto !p-2 xl:max-h-[70vh]">
               <ul>{r.items.map((i) => (
-                <li key={i.id}><button type="button" aria-current={i.id === item.id || undefined} onClick={() => setSearch({ test: String(i.id) }, { replace: true })} className={cx('flex w-full items-start justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-300', i.id === item.id ? 'bg-tint' : 'hover:bg-page')}>
+                <li key={i.id}><button type="button" aria-current={i.id === item.id || undefined} onClick={() => { setSearch({ test: String(i.id) }, { replace: true }); if (innerWidth < 1280) document.getElementById('test')?.scrollIntoView({ block: 'start' }); }} className={cx('flex w-full items-start justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-300', i.id === item.id ? 'bg-tint' : 'hover:bg-page')}>
                   <span className="min-w-0"><span className="block font-semibold leading-snug">{i.title}</span><span className="text-sm text-muted">{i.assigned_name ?? t('Test robot')}</span></span><Tag value={i.result} /></button></li>
               ))}</ul>
             </Panel>
-            <Panel key={item.id} className="calm">
+            <div id="test" className="min-w-0 scroll-mt-20"><Panel key={item.id} className="calm">
               <h2 className="mb-4 text-xl"><span className="font-normal text-muted">{r.key}-T{item.number}</span> {item.title}</h2>
               <Steps before={item.before_start} steps={item.steps} />
               {item.result !== 'untested' && (
@@ -183,7 +183,7 @@ export function RunPage() {
               )}
               {canTest ? <ResultForm key={`${item.id}${item.result}${item.done_at}`} item={item} projectKey={r.key} onSaved={next} />
                 : r.status === 'open' && can('run:test') && <p className="mt-4 border-t border-line pt-4 text-muted">{t('This test belongs to {name}.', { name: item.assigned_name ?? word('tester') })}</p>}
-            </Panel>
+            </Panel></div>
           </div>
         </Page>
       );
@@ -220,7 +220,7 @@ function ResultForm({ item, projectKey, onSaved }: { item: Item; projectKey: str
               {radio('new', t('Yes, make a new bug. The steps are copied for you.'))}
               {similar.map((s) => radio(String(s.id), <>{t('It is the same as')} <span className="font-semibold">{projectKey}-{s.number} {s.title}</span></>))}
               {radio('no', t('No, only save the result'))}
-              {bug === 'new' && <div className="calm grid grid-cols-[minmax(0,1fr)_15rem] gap-3 pt-1"><Input label={t('What is wrong?')} value={title} onChange={(e) => setTitle(e.target.value)} required minLength={5} maxLength={140} /><Select label={t('How bad is it?')} value={severity} onChange={(e) => setSeverity(e.target.value)}>{(['critical', 'high', 'medium', 'low'] as const).map((s) => <option key={s} value={s}>{word(s)}: {t(meaning[s])}</option>)}</Select></div>}
+              {bug === 'new' && <div className="calm grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem] pt-1"><Input label={t('What is wrong?')} value={title} onChange={(e) => setTitle(e.target.value)} required minLength={5} maxLength={140} /><Select label={t('How bad is it?')} value={severity} onChange={(e) => setSeverity(e.target.value)}>{(['critical', 'high', 'medium', 'low'] as const).map((s) => <option key={s} value={s}>{word(s)}: {t(meaning[s])}</option>)}</Select></div>}
             </fieldset>
           )}
           <Button type="submit" busy={action.busy}>{t('Save result')}</Button>

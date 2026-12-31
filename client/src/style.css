@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@source './**/*.tsx';
+
+/* The whole look is set here. Change a colour once and every page follows. */
+:root {
+  --page: #f7f8f0; --card: #ffffff; --ink: #1d2710; --muted: #5a624e; --line: #dce0ce;
+  --main: #d3de2b; --main-hover: #c4cf1c; --tint: #f0f3d3; --link: #525d0c;
+  --night: #1d2710; --night-2: #2e3c1c; --moon: #f1f4d6;
+  --good: #17653d; --good-tint: #dff2e5; --bad: #9f2420; --bad-tint: #fbe5e2; --warn: #7a4700; --warn-tint: #fbebcf;
+  color-scheme: light;
+}
+@theme inline {
+  --font-sans: 'Figtree Variable', 'Hind Siliguri', system-ui, sans-serif;
+  --color-page: var(--page); --color-card: var(--card); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-main: var(--main); --color-main-hover: var(--main-hover); --color-tint: var(--tint); --color-link: var(--link);
+  --color-night: var(--night); --color-night-2: var(--night-2); --color-moon: var(--moon);
+  --color-good: var(--good); --color-good-tint: var(--good-tint); --color-bad: var(--bad); --color-bad-tint: var(--bad-tint); --color-warn: var(--warn); --color-warn-tint: var(--warn-tint);
+}
+@layer base {
+  body { @apply bg-page font-sans text-[15px] leading-normal text-ink; }
+  h1 { @apply text-[1.625rem] font-semibold leading-tight; }
+  h2 { @apply text-[1.0625rem] font-semibold leading-snug; }
+  button:not(:disabled), a, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  .on-night :focus-visible { outline-color: var(--main); }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(18 25 9 / 0.6); }
+  :lang(bn) { line-height: 1.6; }
+}
+/* Motion is calm: things fade, nothing jumps. */
+@keyframes calm { from { opacity: 0; } }
+.calm { animation: calm 0.45s ease-out; }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.glow { animation: glow 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

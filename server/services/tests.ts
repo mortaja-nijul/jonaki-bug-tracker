@@ -43,7 +43,7 @@ export async function importResults(db: Db, userId: number | null, project: { id
     const before = matched.get(found.id);
     if (!before || worst[r.result] > worst[before.result]) matched.set(found.id, r);
   }
-  if (!matched.size) throw badRequest('None of these results belong to a ready test case. Put the case number in the test name, such as ' + `${project.key}-T1.`);
+  if (!matched.size) throw badRequest('None of these results belong to a ready test case. Put the case number in the test name.');
   const id: number = (await db.query(
     `INSERT INTO test_runs (project_id, release_id, name, environment, source, status, created_by, closed_at) VALUES ($1, $2, $3, $4, 'automatic', 'closed', $5, now()) RETURNING id`,
     [project.id, input.releaseId, input.name, input.environment, userId])).rows[0].id;

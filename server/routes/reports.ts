@@ -15,7 +15,7 @@ reports.get('/projects/:projectId/report', allow('report:see'), async (req, res)
 reports.get('/projects/:projectId/report.pdf', allow('report:see'), async (req, res) => {
   const project = await projectOf(req);
   const file = await reportPdf(project, await makeReport(pool, project.id, daysIn(req.query)));
-  res.type('application/pdf').attachment(`${project.key}-report.pdf`).send(Buffer.from(file));
+  res.type('application/pdf').attachment(`${project.key}-report.pdf`).send(file);
 });
 reports.get('/projects/:projectId/bugs.csv', allow('report:see'), async (req, res) => {
   const project = await projectOf(req);

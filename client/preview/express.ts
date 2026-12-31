@@ -46,6 +46,6 @@ export class Mini {
     }
   }
 }
-const express = Object.assign(() => new Mini(), { json: () => undefined });
+const express = Object.assign(() => new Mini(), { json: () => () => {} });
 export const Router = () => new Mini();
 export default express;

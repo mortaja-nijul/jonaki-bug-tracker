@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useText } from './text';
 import { cx } from './ui';
@@ -23,8 +24,9 @@ type Bug = { id: number; number: number; title: string; severity: string };
 export function Field({ bugs, projectKey }: { bugs: Bug[]; projectKey: string }) {
   const { t } = useText();
   const go = useNavigate();
+  const spread = (b: Bug, i: number) => (i + 0.2 + place(b.id, 1) * 0.6) / bugs.length;
   return (
-    <section className="on-night relative h-48 overflow-hidden rounded-lg bg-night text-moon" aria-label={t('Open bugs as fireflies')}>
+    <section className="on-night relative h-72 overflow-hidden sm:h-48 rounded-lg bg-night text-moon" aria-label={t('Open bugs as fireflies')}>
       <Grass className="h-20" />
       <div className="absolute left-6 top-5 max-w-60">
         <p className="text-4xl font-semibold tabular-nums">{t('{n}', { n: bugs.length })}</p>
@@ -33,7 +35,8 @@ export function Field({ bugs, projectKey }: { bugs: Bug[]; projectKey: string })
       </div>
       {bugs.map((b, i) => (
         <button key={b.id} type="button" onClick={() => go(`/bugs/${b.id}`)} title={`${projectKey}-${b.number} ${b.title}`} aria-label={`${projectKey}-${b.number} ${b.title}`}
-          className="group absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full" style={{ left: `${34 + ((i + 0.2 + place(b.id, 1) * 0.6) / bugs.length) * 63}%`, top: `${18 + place(b.id, 2) * 58}%` }}>
+          className="group absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full left-(--px) top-(--py) sm:left-(--x) sm:top-(--y)"
+          style={{ '--x': `${34 + spread(b, i) * 63}%`, '--y': `${18 + place(b.id, 2) * 58}%`, '--px': `${5 + spread(b, i) * 90}%`, '--py': `${56 + place(b.id, 2) * 32}%` } as CSSProperties}>
           <Light px={size[b.severity]} slow={place(b.id, 4) * 4.5} />
         </button>
       ))}

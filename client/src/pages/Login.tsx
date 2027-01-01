@@ -23,24 +23,24 @@ export function Login({ onLogin }: { onLogin: () => Promise<void> }) {
 
   return (
     <div className="calm grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="on-night relative flex flex-col justify-between overflow-hidden bg-night p-10 text-moon">
-        {lights.map(([x, y, px], i) => <span key={i} aria-hidden className="absolute" style={{ left: `${x}%`, top: `${y}%` }}><Light px={px} slow={i * 0.7} /></span>)}
-        <Grass className="h-32" />
+      <div className="on-night relative flex flex-col justify-between gap-6 overflow-hidden bg-night p-6 sm:p-10 text-moon">
+        {lights.map(([x, y, px], i) => <span key={i} aria-hidden className="absolute hidden lg:block" style={{ left: `${x}%`, top: `${y}%` }}><Light px={px} slow={i * 0.7} /></span>)}
+        <Grass className="h-20 lg:h-32" />
         <div className="relative flex items-center gap-3 text-2xl font-semibold"><Logo size={44} />{t('Jonaki')}</div>
-        <p className="relative max-w-md text-balance text-5xl font-semibold leading-[1.1]">{t('Every bug gives a little light.')}</p>
-        <div className="relative max-w-md pb-24">
+        <p className="relative max-w-md text-balance text-4xl font-semibold leading-[1.1] lg:text-5xl">{t('Every bug gives a little light.')}</p>
+        <div className="relative max-w-md pb-16 lg:pb-24">
           <p className="text-lg">{t('Jonaki means firefly. Test cases, test runs and bugs of a software team, in one place.')}</p>
           <p className="mt-6 text-sm text-moon/85">{t('Demo project. All people and bugs are made up.')} {t('Designed and built by')} <a href="https://github.com/mortaja-nijul" target="_blank" rel="noreferrer" className="font-semibold text-moon underline underline-offset-4">Mortaja Nijul</a></p>
         </div>
       </div>
-      <div className="flex flex-col p-6">
+      <div className="flex flex-col p-4 sm:p-6">
         <div className="flex justify-end"><LanguageSwitch className="text-muted hover:bg-tint hover:text-ink" /></div>
         <div className="m-auto w-full max-w-xl space-y-8 py-4">
           {!!demo.data?.logins.length && (
             <section>
               <h1>{t('Try one role')}</h1>
               <p className="mb-4 mt-1 text-muted">{t('One click logs you in. No password needed.')}</p>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {demo.data.logins.map((d) => (
                   <button key={d.email} type="button" disabled={action.busy} onClick={() => enter(d.email, demo.data!.password)}
                     className="rounded-lg border border-line bg-card px-4 py-3 text-left transition-colors duration-300 hover:border-link hover:bg-tint disabled:opacity-60">
@@ -53,7 +53,7 @@ export function Login({ onLogin }: { onLogin: () => Promise<void> }) {
           <section>
             <h2 className="mb-3">{t('Or log in with your own email')}</h2>
             <Form onSubmit={() => enter(email, password)}>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 <Input label={t('Email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
                 <Input label={t('Password')} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
               </div>

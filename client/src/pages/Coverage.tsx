@@ -36,13 +36,13 @@ export function Coverage() {
         <Loaded from={from.release ? needs : from.releases as never} empty={t('No requirement yet.')}>{(list: Need[]) => from.release ? (
           <>
             <p className="mb-4 font-semibold">{t('{n} of {all} requirements pass all their tests.', { n: list.filter((n) => n.state === 'passing').length, all: list.length })}</p>
-            <table className="w-full text-sm">
+            <table className="stack-on-phone w-full text-sm">
               <thead><tr className="text-left text-muted">{['Requirement', 'State', 'Tests', 'Open bugs'].map((h) => <th key={h} scope="col" className="border-b border-line pb-2 pr-4 font-semibold last:pr-0 last:text-right">{t(h)}</th>)}</tr></thead>
               <tbody>{list.map((n) => (
                 <tr key={n.id} className="border-b border-line align-top last:border-0">
-                  <td className="py-3 pr-4"><span className="mr-1.5 text-muted">R{n.number}</span><span className="font-semibold">{n.title}</span></td><td className="py-3 pr-4"><Tag value={n.state} /></td>
-                  <td className="py-3 pr-4"><ul className="flex flex-wrap gap-1.5">{n.cases.map((c) => <li key={c.case_id}><Link to={`/cases/${c.case_id}`} title={`${c.title}: ${word(c.result)}`} className={cx('block rounded px-2 py-1 font-semibold hover:underline', squares[c.result] ?? 'bg-[#e9ecdd] text-[#414a35]')}>T{c.number}<span className="sr-only"> {c.title}: {word(c.result)}</span></Link></li>)}</ul></td>
-                  <td className="py-3 text-right tabular-nums">{n.open_bugs ? t('{n}', { n: n.open_bugs }) : '–'}</td>
+                  <td className="py-3 pr-4"><span className="mr-1.5 text-muted">R{n.number}</span><span className="font-semibold">{n.title}</span></td><td data-head={t('State')} className="py-3 pr-4"><Tag value={n.state} /></td>
+                  <td data-head={t('Tests')} className="py-3 pr-4"><ul className="flex flex-wrap gap-1.5">{n.cases.map((c) => <li key={c.case_id}><Link to={`/cases/${c.case_id}`} title={`${c.title}: ${word(c.result)}`} className={cx('block rounded px-2 py-1 font-semibold hover:underline', squares[c.result] ?? 'bg-[#e9ecdd] text-[#414a35]')}>T{c.number}<span className="sr-only"> {c.title}: {word(c.result)}</span></Link></li>)}</ul></td>
+                  <td data-head={t('Open bugs')} className="py-3 text-right tabular-nums">{n.open_bugs ? t('{n}', { n: n.open_bugs }) : '–'}</td>
                 </tr>
               ))}</tbody>
             </table>

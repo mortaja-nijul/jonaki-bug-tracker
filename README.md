@@ -16,6 +16,8 @@ A bug tracking and test management system for a software team. Six roles take a 
 <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16">
 <img src="https://img.shields.io/badge/Vitest-56%20tests-4D7C0F?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest">
 
+[![Tests](https://github.com/mortaja-nijul/jonaki-bug-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/mortaja-nijul/jonaki-bug-tracker/actions/workflows/tests.yml)
+
 </div>
 
 ---
@@ -110,7 +112,7 @@ This needs your own server. The live demo has no address to send to, but the QA 
 | Back end | Node.js, Express 5, Zod for input checks |
 | Database | PostgreSQL 16 with plain SQL, locks and a trigger |
 | Login | Sessions and bcrypt, with a wait after five wrong tries |
-| Tests | Vitest and Supertest |
+| Tests | Vitest and Supertest, run by GitHub Actions on every push |
 | Hosting | Vercel |
 
 ## Project structure
@@ -158,6 +160,8 @@ npm test
 ```
 
 56 tests cover every role against every permission, every step a bug can and cannot take, two people moving the same bug at the same moment, unsafe files, the release check, and a Bangla version for every sentence.
+
+My robot tester, [Nikhut](https://github.com/mortaja-nijul/nikhut-robot-tester), also uses the live site and a real server every night.
 
 ## Read more
 

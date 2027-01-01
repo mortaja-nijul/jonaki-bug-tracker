@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { rules } from '../config';
 import { inTransaction, pool } from '../db';
 import { badRequest, forbidden, notFound } from '../errors';
-import { allow, currentUser, projectOf } from '../middleware';
+import { allow, currentUser, projectOf, type User } from '../middleware';
 import { can } from '../permissions';
-import { bugFor, code, createBug, moveBug, requireMember, requireRelease, sameVersion, stepsFor } from '../services/bugs';
+import { bugFor, code, createBug, moveBug, requireMember, requireRelease, sameVersion, stepsFor, type Bug } from '../services/bugs';
 import { pictureType } from '../services/pictures';
 import { notify, record } from '../services/records';
 import { mostSimilar } from '../services/similar';
@@ -13,15 +13,20 @@ import * as v from '../validation';
 
 export const bugs = Router();
 
-const list = `SELECT b.id, b.number, b.title, b.severity, b.priority, b.status, b.resolution, b.area, b.release_id, b.assigned_to, b.reported_by, b.reopened, b.version, b.created_at, b.updated_at, b.done_at,
+/** The steps this person can take now. The page uses them for its buttons and for dragging. */
+const openSteps = (user: User, bug: Bug) => stepsFor(user, bug).map(({ to, resolution, note }) => ({ to, resolution, note: !!note }));
+
+const list = `SELECT b.id, b.number, b.title, b.severity, b.priority, b.status, b.resolution, b.area, b.release_id, b.assigned_to, b.fixed_by, b.reported_by, b.reopened, b.version, b.created_at, b.updated_at, b.done_at,
     a.full_name AS assigned_name, r.full_name AS reported_name, l.name AS release_name,
     (SELECT count(*)::int FROM bug_comments c WHERE c.bug_id = b.id) AS comments
   FROM bugs b JOIN users r ON r.id = b.reported_by LEFT JOIN users a ON a.id = b.assigned_to LEFT JOIN releases l ON l.id = b.release_id`;
 
 bugs.get('/projects/:projectId/bugs', allow('team:see'), async (req, res) => {
   const project = await projectOf(req);
-  res.json((await pool.query(`${list} WHERE b.project_id = $1
-    ORDER BY array_position(ARRAY['critical','high','medium','low'], b.severity), array_position(ARRAY['high','medium','low'], b.priority), b.number`, [project.id])).rows);
+  const user = currentUser(req);
+  const rows = (await pool.query(`${list} WHERE b.project_id = $1
+    ORDER BY array_position(ARRAY['critical','high','medium','low'], b.severity), array_position(ARRAY['high','medium','low'], b.priority), b.number`, [project.id])).rows;
+  res.json(rows.map((b) => ({ ...b, steps_open: openSteps(user, b) })));
 });
 /** The client's own reports. No names of the team and no inside details. */
 bugs.get('/projects/:projectId/my-bugs', allow('project:open'), async (req, res) => {
@@ -65,7 +70,7 @@ bugs.get('/bugs/:id', allow('project:open'), async (req, res) => {
   const history = (await pool.query('SELECT h.id, h.action, h.data, h.created_at, u.full_name FROM history h LEFT JOIN users u ON u.id = h.user_id WHERE h.bug_id = $1 ORDER BY h.id DESC', [bug.id])).rows;
   res.json({
     ...full, ...text, key: bug.key, comments, pictures, tests, history,
-    steps_open: stepsFor(user, bug).map(({ to, resolution, note }) => ({ to, resolution, note: !!note })),
+    steps_open: openSteps(user, bug),
     can_edit: can(user.role, 'bug:sort') || bug.reported_by === user.id,
   });
 });

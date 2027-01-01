@@ -7,7 +7,6 @@ export const title = z.string().trim().min(5, 'The title needs at least 5 letter
 export const longText = z.string().trim().max(4000).default('');
 export const shortText = z.string().trim().max(120).default('');
 export const note = z.string().trim().max(1000).default('');
-export const reason = z.string().trim().min(5, 'Write a short reason.').max(1000);
 export const severity = z.enum(['critical', 'high', 'medium', 'low']);
 export const priority = z.enum(['high', 'medium', 'low']);
 export const day = z.iso.date('Choose a date.');
